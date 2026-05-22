@@ -4,7 +4,7 @@ A Lemma pod export for building Reddit karma and launch readiness before a produ
 
 This kit installs into a Lemma pod and gives you a human-approved Reddit operating loop: monitor relevant communities, draft useful comments, draft original posts from recent web context, review everything in swipe-style desks, and only post after explicit approval.
 
-![Reddit Warmup Manager desk](docs/assets/reddit-warmup-desk.svg)
+![Reddit Warmup Manager desk](docs/assets/reddit-warmup-desk.png)
 
 ## What It Installs
 
@@ -81,4 +81,3 @@ Set `VITE_LEMMA_POD_ID` in `.env.local` to your target pod.
 - Prefer helpful comments over launch posts while warming up.
 - Keep links out of comments unless the community clearly welcomes them.
 - Treat `manual_actions` as the source of truth for work that should remain human-owned.
-
