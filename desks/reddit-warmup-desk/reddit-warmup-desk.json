@@ -1,0 +1,10 @@
+{
+  "description": null,
+  "name": "reddit-warmup-desk",
+  "public_slug": "reddit-warmup-desk",
+  "url": "reddit-warmup-desk.apps.asur.work",
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ]
+}

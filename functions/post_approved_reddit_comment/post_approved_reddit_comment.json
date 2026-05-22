@@ -1,0 +1,34 @@
+{
+  "accessible_applications": [
+    {
+      "account_id": "019e45ee-c553-745e-bad8-2c5db32f8487",
+      "app_name": "reddit",
+      "mode": "AGENT_OWNED"
+    }
+  ],
+  "accessible_folders": [],
+  "accessible_tables": [
+    {
+      "mode": "WRITE",
+      "table_name": "comment_drafts"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "reddit_posts"
+    }
+  ],
+  "code": {
+    "$file": "code.py"
+  },
+  "code_hash": null,
+  "config": null,
+  "config_schema": null,
+  "description": "Post a reviewed Reddit comment draft after explicit human approval and update draft/post status.",
+  "icon_url": null,
+  "name": "post_approved_reddit_comment",
+  "type": "API",
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ]
+}

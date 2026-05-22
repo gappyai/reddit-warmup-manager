@@ -1,0 +1,30 @@
+{
+  "accessible_applications": [
+    {
+      "account_id": null,
+      "app_name": "reddit",
+      "mode": "USER_OWNED"
+    }
+  ],
+  "accessible_folders": [],
+  "accessible_tables": [
+    {
+      "mode": "WRITE",
+      "table_name": "post_drafts"
+    }
+  ],
+  "code": {
+    "$file": "code.py"
+  },
+  "code_hash": null,
+  "config": null,
+  "config_schema": null,
+  "description": "Submit a reviewed Reddit self-post after explicit human approval and update post draft status.",
+  "icon_url": null,
+  "name": "post_approved_reddit_post",
+  "type": "API",
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ]
+}

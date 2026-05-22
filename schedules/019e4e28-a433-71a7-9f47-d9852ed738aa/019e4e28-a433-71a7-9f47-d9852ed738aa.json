@@ -1,0 +1,25 @@
+{
+  "account_id": null,
+  "agent_name": "reddit-warmup-scout",
+  "application_trigger_id": null,
+  "config": {
+    "cron": "*/30 * * * *",
+    "input_data": {
+      "campaign_goal": "Build helpful Reddit presence and prepare for Lemma launch.",
+      "max_subreddits": 12,
+      "posts_per_subreddit": 5
+    }
+  },
+  "filter_instruction": null,
+  "filter_output_schema": null,
+  "id": "019e4e28-a433-71a7-9f47-d9852ed738aa",
+  "is_active": true,
+  "is_internal": false,
+  "schedule_type": "TIME",
+  "user_id": "9452add2-8d96-4ce3-95fc-f05fc6128f39",
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ],
+  "workflow_name": null
+}

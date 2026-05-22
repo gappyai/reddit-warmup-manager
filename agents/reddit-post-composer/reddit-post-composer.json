@@ -1,0 +1,92 @@
+{
+  "accessible_applications": [
+    {
+      "account_id": null,
+      "app_name": "reddit",
+      "mode": "USER_OWNED"
+    }
+  ],
+  "accessible_folders": [],
+  "accessible_tables": [
+    {
+      "mode": "WRITE",
+      "table_name": "subreddits"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "post_drafts"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "manual_actions"
+    }
+  ],
+  "agent_names": [],
+  "description": "Daily, research recent AI/startup/devtool news and draft personal subreddit posts for human approval.",
+  "function_names": [],
+  "harness_kind": "pydantic_ai",
+  "icon_url": null,
+  "input_schema": {
+    "properties": {
+      "campaign_goal": {
+        "default": "Draft timely, personal Reddit posts that build credibility before Lemma launch.",
+        "type": "string"
+      },
+      "max_drafts_per_run": {
+        "default": 4,
+        "type": "integer"
+      },
+      "max_subreddits": {
+        "default": 10,
+        "type": "integer"
+      },
+      "news_window_days": {
+        "default": 7,
+        "type": "integer"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "instruction": {
+    "$file": "instruction.md"
+  },
+  "metadata": null,
+  "model_name": "KIMI_K2",
+  "name": "reddit-post-composer",
+  "output_schema": {
+    "properties": {
+      "drafts_created": {
+        "type": "integer"
+      },
+      "manual_actions_created": {
+        "type": "integer"
+      },
+      "notes": {
+        "type": "string"
+      },
+      "subreddits_considered": {
+        "type": "integer"
+      },
+      "web_searches_run": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "subreddits_considered",
+      "web_searches_run",
+      "drafts_created",
+      "manual_actions_created",
+      "notes"
+    ],
+    "type": "object"
+  },
+  "toolsets": [
+    "WEB_SEARCH",
+    "SKILLS"
+  ],
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ]
+}

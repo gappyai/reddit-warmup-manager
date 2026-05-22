@@ -1,0 +1,26 @@
+{
+  "account_id": null,
+  "agent_name": "reddit-post-composer",
+  "application_trigger_id": null,
+  "config": {
+    "cron": "30 3 * * *",
+    "input_data": {
+      "campaign_goal": "Draft timely, personal Reddit posts that build credibility before Lemma launch.",
+      "max_drafts_per_run": 4,
+      "max_subreddits": 10,
+      "news_window_days": 7
+    }
+  },
+  "filter_instruction": null,
+  "filter_output_schema": null,
+  "id": "019e4f98-f423-74bf-aa89-346935a7d4c1",
+  "is_active": true,
+  "is_internal": false,
+  "schedule_type": "TIME",
+  "user_id": "9452add2-8d96-4ce3-95fc-f05fc6128f39",
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ],
+  "workflow_name": null
+}

@@ -1,0 +1,93 @@
+{
+  "accessible_applications": [
+    {
+      "account_id": null,
+      "app_name": "reddit",
+      "mode": "USER_OWNED"
+    }
+  ],
+  "accessible_folders": [],
+  "accessible_tables": [
+    {
+      "mode": "WRITE",
+      "table_name": "subreddits"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "reddit_posts"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "comment_drafts"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "karma_snapshots"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "manual_actions"
+    }
+  ],
+  "agent_names": [],
+  "description": "Every run, scan active Reddit communities, identify useful comment opportunities, and draft human-reviewable replies without posting.",
+  "function_names": [],
+  "harness_kind": "pydantic_ai",
+  "icon_url": "/agent-mascots/mascot-laptop.png",
+  "input_schema": {
+    "properties": {
+      "campaign_goal": {
+        "default": "Build helpful Reddit presence and prepare for Lemma launch.",
+        "type": "string"
+      },
+      "max_subreddits": {
+        "default": 12,
+        "type": "integer"
+      },
+      "posts_per_subreddit": {
+        "default": 5,
+        "type": "integer"
+      }
+    },
+    "required": [],
+    "type": "object"
+  },
+  "instruction": {
+    "$file": "instruction.md"
+  },
+  "metadata": null,
+  "model_name": "KIMI_K2",
+  "name": "reddit-warmup-scout",
+  "output_schema": {
+    "properties": {
+      "drafts_created": {
+        "type": "integer"
+      },
+      "manual_actions_created": {
+        "type": "integer"
+      },
+      "notes": {
+        "type": "string"
+      },
+      "posts_recorded": {
+        "type": "integer"
+      },
+      "subreddits_scanned": {
+        "type": "integer"
+      }
+    },
+    "required": [
+      "subreddits_scanned",
+      "posts_recorded",
+      "drafts_created",
+      "manual_actions_created",
+      "notes"
+    ],
+    "type": "object"
+  },
+  "toolsets": [],
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ]
+}

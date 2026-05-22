@@ -1,0 +1,10 @@
+{
+  "description": null,
+  "name": "reddit-post-desk",
+  "public_slug": "reddit-post-desk",
+  "url": "reddit-post-desk.apps.asur.work",
+  "visibility": "POD",
+  "visibility_roles": [
+    "POD_VIEWER"
+  ]
+}

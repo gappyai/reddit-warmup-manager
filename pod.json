@@ -1,0 +1,6 @@
+{
+  "description": "Reddit launch warmup manager for Lemma: community watchlist, rules, karma tracking, AI comment drafts, human approval, and Reddit posting actions.",
+  "format_version": 1,
+  "icon_url": null,
+  "name": "reddit-warmup-manager"
+}
