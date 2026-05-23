@@ -16,6 +16,7 @@ class PostApprovedRedditPostInput(BaseModel):
     draft_id: str
     approved_title: str | None = None
     approved_body: str | None = None
+    approved_flair_id: str | None = None
     confirm_post: bool = Field(default=False)
 
 
@@ -54,18 +55,111 @@ def integration_error_message(exc: HTTPStatusError, subreddit: str, title: str, 
     )
 
 
-def validation_error_message(payload: dict[str, Any]) -> str | None:
+def validation_error_details(payload: dict[str, Any]) -> tuple[str | None, str | None]:
     if payload.get("successful") is False:
         data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
         error = payload.get("error") or data.get("validation_error")
         message = data.get("validation_message")
-        return f"Reddit rejected the post: {error or 'unknown'} {message or ''}".strip()
+        return (
+            f"Reddit rejected the post: {error or 'unknown'} {message or ''}".strip(),
+            str(error) if error else None,
+        )
     data = payload.get("data") if isinstance(payload.get("data"), dict) else payload
     if data.get("success") is False:
         error = data.get("validation_error")
         message = data.get("validation_message")
-        return f"Reddit rejected the post: {error or 'unknown'} {message or ''}".strip()
-    return None
+        return (
+            f"Reddit rejected the post: {error or 'unknown'} {message or ''}".strip(),
+            str(error) if error else None,
+        )
+    return None, None
+
+
+def extract_flairs(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    candidates: list[Any] = [payload]
+    for key in ("result", "data", "output", "response"):
+        nested = payload.get(key)
+        if isinstance(nested, dict):
+            candidates.append(nested)
+
+    for candidate in candidates:
+        flairs = candidate.get("flairs") if isinstance(candidate, dict) else None
+        if isinstance(flairs, list):
+            normalized = []
+            for flair in flairs:
+                if not isinstance(flair, dict):
+                    continue
+                flair_id = flair.get("flair_template_id") or flair.get("id")
+                text = flair.get("text") or flair.get("name") or ""
+                if flair_id:
+                    normalized.append(
+                        {
+                            "id": str(flair_id),
+                            "flair_template_id": str(flair_id),
+                            "text": str(text),
+                            "mod_only": bool(flair.get("mod_only", False)),
+                            "text_editable": bool(flair.get("text_editable", False)),
+                            "css_class": flair.get("css_class"),
+                            "background_color": flair.get("background_color"),
+                            "text_color": flair.get("text_color"),
+                        }
+                    )
+            return normalized
+    return []
+
+
+def flair_required_error(code: str | None, reason: str) -> bool:
+    token = (code or reason or "").upper()
+    return "FLAIR_REQUIRED" in token or "INVALID_FLAIR" in token
+
+
+def flair_prompt_message(subreddit: str, flairs: list[dict[str, Any]]) -> str:
+    if not flairs:
+        return (
+            f"Reddit requires post flair for r/{subreddit}, but the integration returned no available flairs. "
+            "Open Reddit manually or re-check subreddit rules before posting."
+        )
+    visible = [f"{item.get('text') or 'Untitled'} ({item.get('id')})" for item in flairs[:12]]
+    return (
+        f"Reddit requires post flair for r/{subreddit}. Pick one in the desk, save the draft, "
+        f"and approve again. Available flairs: {', '.join(visible)}"
+    )
+
+
+async def update_subreddit_flairs(
+    datastore: LemmaDataStoreClient, subreddit: str, flairs: list[dict[str, Any]]
+) -> None:
+    existing = await datastore.list_records(
+        "subreddits",
+        limit=1,
+        advanced_filters=[{"field": "name", "op": "eq", "value": subreddit}],
+    )
+    for item in existing.get("items") or []:
+        row = LemmaDataStoreClient.record_data(item)
+        record_id = row.get("id")
+        if record_id:
+            await datastore.update_record(
+                "subreddits",
+                str(record_id),
+                {"flair_required": True, "post_flairs_json": flairs},
+            )
+            return
+
+
+async def fetch_and_store_flairs(
+    datastore: LemmaDataStoreClient,
+    reddit: ApplicationExecutionClient,
+    account_id: str,
+    subreddit: str,
+) -> list[dict[str, Any]]:
+    raw = await reddit.execute(
+        "REDDIT_LIST_SUBREDDIT_POST_FLAIRS",
+        {"subreddit": subreddit},
+        account_id=account_id,
+    )
+    flairs = extract_flairs(unwrap_result(raw))
+    await update_subreddit_flairs(datastore, subreddit, flairs)
+    return flairs
 
 
 def extract_post(payload: dict[str, Any]) -> tuple[str | None, str | None, str | None]:
@@ -96,7 +190,7 @@ async def post_approved_reddit_post(
     subreddit = str(draft.get("subreddit") or "").strip().removeprefix("r/")
     title = (data.approved_title or draft.get("title") or "").strip()
     body = (data.approved_body or draft.get("body_text") or "").strip()
-    flair_id = str(draft.get("flair_id") or "").strip()
+    flair_id = str(data.approved_flair_id or draft.get("flair_id") or "").strip()
 
     if not subreddit:
         raise ValueError("Draft is missing a subreddit")
@@ -128,12 +222,15 @@ async def post_approved_reddit_post(
         raise RuntimeError(reason) from exc
 
     result = unwrap_result(raw)
-    reason = validation_error_message(result)
+    reason, validation_code = validation_error_details(result)
     if reason:
+        if flair_required_error(validation_code, reason):
+            flairs = await fetch_and_store_flairs(datastore, reddit, account_id, subreddit)
+            reason = flair_prompt_message(subreddit, flairs)
         await datastore.update_record(
             "post_drafts",
             data.draft_id,
-            {"status": "manual_required", "manual_post_reason": reason},
+            {"status": "manual_required", "manual_post_reason": reason, "flair_id": flair_id or None},
         )
         raise RuntimeError(reason)
 

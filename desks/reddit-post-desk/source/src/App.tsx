@@ -43,6 +43,20 @@ type PostDraft = {
   manual_post_reason?: string | null;
 };
 
+type SubredditRecord = {
+  id: string;
+  name: string;
+  flair_required?: boolean | null;
+  post_flairs_json?: FlairOption[] | string | null;
+};
+
+type FlairOption = {
+  id?: string | null;
+  flair_template_id?: string | null;
+  text?: string | null;
+  mod_only?: boolean | null;
+};
+
 function HomePage() {
   const podId = runtimeConfig.podId;
   const scopedClient = React.useMemo(() => (podId ? client.withPod(podId) : client), [podId]);
@@ -55,14 +69,31 @@ function HomePage() {
     order: "desc",
     enabled: hasPodId,
   });
+  const subredditsState = useRecords<SubredditRecord>({
+    client,
+    podId,
+    tableName: "subreddits",
+    limit: 200,
+    enabled: hasPodId,
+  });
 
   const pendingDrafts = draftsState.records.filter((draft) => draft.status !== "posted" && draft.status !== "rejected");
   const pendingIds = pendingDrafts.map((draft) => draft.id).join("|");
   const [selectedDraftId, setSelectedDraftId] = React.useState<string | null>(null);
   const selectedDraft = pendingDrafts.find((draft) => draft.id === selectedDraftId) ?? pendingDrafts[0] ?? null;
   const selectedIndex = selectedDraft ? Math.max(0, pendingDrafts.findIndex((draft) => draft.id === selectedDraft.id)) : 0;
+  const selectedSubreddit = React.useMemo(() => {
+    const name = normalizeSubredditName(selectedDraft?.subreddit);
+    return subredditsState.records.find((record) => normalizeSubredditName(record.name) === name) ?? null;
+  }, [selectedDraft?.subreddit, subredditsState.records]);
+  const flairOptions = React.useMemo(() => normalizeFlairOptions(selectedSubreddit?.post_flairs_json), [selectedSubreddit?.post_flairs_json]);
+  const needsFlair =
+    Boolean(selectedSubreddit?.flair_required) ||
+    Boolean(selectedDraft?.manual_post_reason?.toUpperCase().includes("FLAIR")) ||
+    flairOptions.length > 0;
   const [titleText, setTitleText] = React.useState("");
   const [bodyText, setBodyText] = React.useState("");
+  const [flairId, setFlairId] = React.useState("");
   const [posting, setPosting] = React.useState(false);
   const [message, setMessage] = React.useState<string | null>(null);
 
@@ -79,8 +110,9 @@ function HomePage() {
   React.useEffect(() => {
     setTitleText(selectedDraft?.title ?? "");
     setBodyText(selectedDraft?.body_text ?? "");
+    setFlairId(selectedDraft?.flair_id ?? "");
     setMessage(null);
-  }, [selectedDraft?.id, selectedDraft?.title, selectedDraft?.body_text]);
+  }, [selectedDraft?.id, selectedDraft?.title, selectedDraft?.body_text, selectedDraft?.flair_id]);
 
   const updateDraft = useUpdateRecord<PostDraft>({
     client,
@@ -102,6 +134,7 @@ function HomePage() {
     await updateDraft.update({
       title: titleText,
       body_text: bodyText,
+      flair_id: flairId || null,
       status: selectedDraft.status,
       manual_post_reason: null,
     });
@@ -110,7 +143,7 @@ function HomePage() {
 
   async function rejectDraft() {
     if (!selectedDraft) return;
-    await updateDraft.update({ title: titleText, body_text: bodyText, status: "rejected" });
+    await updateDraft.update({ title: titleText, body_text: bodyText, flair_id: flairId || null, status: "rejected" });
     setMessage("Rejected.");
     advanceFromCurrent();
   }
@@ -121,7 +154,13 @@ function HomePage() {
     setMessage(null);
     try {
       const run = (await scopedClient.functions.runs.create("post_approved_reddit_post", {
-        input: { draft_id: selectedDraft.id, approved_title: titleText, approved_body: bodyText, confirm_post: true },
+        input: {
+          draft_id: selectedDraft.id,
+          approved_title: titleText,
+          approved_body: bodyText,
+          approved_flair_id: flairId || undefined,
+          confirm_post: true,
+        },
       })) as { status?: string; error?: string };
       if (run.status === "FAILED") {
         throw new Error(run.error || "Posting failed.");
@@ -188,6 +227,23 @@ function HomePage() {
                 ) : null}
 
                 <div className="grid gap-3">
+                  {needsFlair ? (
+                    <label className="grid gap-2">
+                      <span className="text-sm font-black">Flair</span>
+                      <select
+                        value={flairId}
+                        onChange={(event) => setFlairId(event.target.value)}
+                        className="h-12 rounded-lg border-[3px] border-foreground bg-[#c8b6ff] px-3 text-sm font-black shadow-[6px_6px_0_#111] outline-none focus-visible:ring-2 focus-visible:ring-foreground"
+                      >
+                        <option value="">{flairOptions.length ? "Pick a subreddit flair" : "Fetch flairs by approving once"}</option>
+                        {flairOptions.map((flair) => (
+                          <option key={flair.id} value={flair.id}>
+                            {flair.text || flair.id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   <label className="grid gap-2">
                     <span className="text-sm font-black">Title</span>
                     <Input
@@ -251,7 +307,7 @@ function HomePage() {
                   </Button>
                   <Button
                     onClick={() => void postApproved()}
-                    disabled={posting || titleText.trim().length < 5 || bodyText.trim().length < 120}
+                    disabled={posting || titleText.trim().length < 5 || bodyText.trim().length < 120 || (needsFlair && flairOptions.length > 0 && !flairId)}
                     className="h-16 rounded-lg border-[3px] border-foreground bg-[#19e6a7] text-lg font-black text-foreground shadow-[7px_7px_0_#111] hover:bg-[#37f0b6] active:translate-x-[3px] active:translate-y-[3px] active:shadow-none"
                   >
                     <Check className="size-6" /> Approve
@@ -265,6 +321,29 @@ function HomePage() {
       </div>
     </main>
   );
+}
+
+function normalizeSubredditName(value?: string | null) {
+  return String(value ?? "").trim().replace(/^r\//i, "").toLowerCase();
+}
+
+function normalizeFlairOptions(value?: FlairOption[] | string | null) {
+  const parsed = typeof value === "string" ? safeParseFlairs(value) : value;
+  if (!Array.isArray(parsed)) return [];
+  return parsed
+    .map((flair) => {
+      const id = flair.flair_template_id || flair.id;
+      return id && !flair.mod_only ? { id: String(id), text: flair.text ? String(flair.text) : String(id) } : null;
+    })
+    .filter((flair): flair is { id: string; text: string } => Boolean(flair));
+}
+
+function safeParseFlairs(value: string) {
+  try {
+    return JSON.parse(value) as FlairOption[];
+  } catch {
+    return [];
+  }
 }
 
 function ContextBlock({ icon, label, value }: { icon: React.ReactNode; label: string; value?: string | null }) {

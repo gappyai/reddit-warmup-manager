@@ -1,0 +1,151 @@
+{
+  "application_id": "reddit",
+  "items": [
+    {
+      "input_schema": {
+        "type": "object",
+        "title": "CreatePostRequest",
+        "required": [
+          "subreddit",
+          "title"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "examples": [
+              "https://www.example.com/news/article.html"
+            ],
+            "description": "The URL for a 'link' post. Required if `kind` is 'link'."
+          },
+          "kind": {
+            "enum": [
+              "link",
+              "self"
+            ],
+            "type": "string",
+            "title": "PostType",
+            "examples": [
+              "self",
+              "link"
+            ],
+            "description": "The type of the post. Use 'self' for a text-based post (when providing 'text') or 'link' for a post that links to an external URL (when providing 'url'). If omitted, it is automatically inferred: 'self' when 'text' is provided, 'link' when 'url' is provided."
+          },
+          "text": {
+            "type": "string",
+            "title": "Text",
+            "examples": [
+              "This is the body of my text post. It can include **markdown** formatting."
+            ],
+            "description": "The markdown-formatted text content for a 'self' post. Required if `kind` is 'self'. Body must not exceed ~40,000 characters."
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "My New Project!",
+              "Interesting Article I Found"
+            ],
+            "description": "The title of the post. Must be 300 characters or less."
+          },
+          "flair_id": {
+            "type": "string",
+            "title": "Flair Id",
+            "examples": [
+              "a1b2c3d4-e5f6-7890-1234-567890abcdef"
+            ],
+            "description": "ID of the post flair template (UUID format). Must be a valid flair template ID that exists for this specific subreddit. To get valid flair IDs, first use LIST_SUBREDDIT_POST_FLAIRS action for the target subreddit. Do not pass generic strings like 'general' or 'news' - these are not universal flair IDs. Some subreddits enforce mandatory flair; omitting or providing an invalid ID returns SUBMIT_VALIDATION_FLAIR_REQUIRED."
+          },
+          "subreddit": {
+            "type": "string",
+            "title": "Subreddit",
+            "examples": [
+              "learnpython",
+              "AskReddit"
+            ],
+            "description": "The name of the subreddit (without the 'r/' prefix) where the post will be submitted."
+          }
+        }
+      },
+      "name": "REDDIT_CREATE_REDDIT_POST",
+      "description": "Creates a new text or link post on a specified, existing Reddit subreddit, optionally applying a flair. Immediately p...",
+      "output_schema": {
+        "type": "object",
+        "$defs": {
+          "CreatePostResponse": {
+            "type": "object",
+            "title": "CreatePostResponse",
+            "required": [
+              "success"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "Id",
+                "description": "The post's unique identifier (short ID, e.g., '96ak55'). Present when post creation succeeds."
+              },
+              "url": {
+                "type": "string",
+                "title": "Url",
+                "description": "The full URL to the newly created post on Reddit. Present when post creation succeeds."
+              },
+              "name": {
+                "type": "string",
+                "title": "Name",
+                "description": "The post's fullname with type prefix (e.g., 't3_96ak55' where 't3' indicates it's a link/post). Present when post creation succeeds."
+              },
+              "success": {
+                "type": "boolean",
+                "title": "Success",
+                "description": "Whether the post was created successfully. If false, check 'validation_error' for details."
+              },
+              "subreddit": {
+                "type": "string",
+                "title": "Subreddit",
+                "description": "The subreddit name (without 'r/' prefix) - included when validation_error is present to help with flair lookup."
+              },
+              "drafts_count": {
+                "type": "integer",
+                "title": "Drafts Count",
+                "description": "Count of draft submissions associated with the user account."
+              },
+              "validation_error": {
+                "type": "string",
+                "title": "Validation Error",
+                "description": "Type of validation error if post creation failed due to subreddit requirements. Possible values include 'FLAIR_REQUIRED' (subreddit requires post flair), 'INVALID_FLAIR_ID' (provided flair_id is not valid for this subreddit), 'BODY_NOT_ALLOWED' (subreddit doesn't allow text posts), 'POST_GUIDANCE_VALIDATION_FAILED' (subreddit rules block this submission, often due to embedded URLs in text)."
+              },
+              "validation_message": {
+                "type": "string",
+                "title": "Validation Message",
+                "description": "Human-readable message explaining the validation error and how to resolve it."
+              }
+            }
+          }
+        },
+        "title": "CreatePostResponseWrapper",
+        "required": [
+          "data",
+          "successful"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/CreatePostResponse",
+            "title": "Data",
+            "description": "Data from the action execution"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "description": "Error if any occurred during the execution of the action"
+          },
+          "successful": {
+            "type": "boolean",
+            "title": "Successful",
+            "description": "Whether or not the action execution was successful or not"
+          }
+        }
+      }
+    }
+  ],
+  "returned_count": 1
+}

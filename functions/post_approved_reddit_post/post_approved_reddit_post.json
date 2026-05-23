@@ -11,6 +11,10 @@
     {
       "mode": "WRITE",
       "table_name": "post_drafts"
+    },
+    {
+      "mode": "WRITE",
+      "table_name": "subreddits"
     }
   ],
   "code": {

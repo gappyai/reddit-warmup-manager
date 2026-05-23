@@ -1,0 +1,97 @@
+{
+  "result": {
+    "flairs": [
+      {
+        "allowable_content": "text",
+        "background_color": "#ff4500",
+        "css_class": "news",
+        "id": "555d3a3e-19d7-11f1-b2f7-369a76dceb24",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "📰 News",
+        "text_color": "light",
+        "text_editable": false,
+        "type": "text"
+      },
+      {
+        "allowable_content": "text",
+        "background_color": "#7b61ff",
+        "css_class": "research",
+        "id": "557ae66a-19d7-11f1-b880-327a603ecada",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "🔬 Research",
+        "text_color": "light",
+        "text_editable": false,
+        "type": "text"
+      },
+      {
+        "allowable_content": "text",
+        "background_color": "#ff8c00",
+        "css_class": "project",
+        "id": "55bd6382-19d7-11f1-bbb2-32efc4d148fa",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "🛠️ Project / Build",
+        "text_color": "light",
+        "text_editable": false,
+        "type": "text"
+      },
+      {
+        "allowable_content": "text",
+        "background_color": "#46d160",
+        "css_class": "tutorial",
+        "id": "1285870e-19e4-11f1-bcdf-0e85abbeaf9d",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "📚 Tutorial / Guide",
+        "text_color": "light",
+        "text_editable": false,
+        "type": "text"
+      },
+      {
+        "allowable_content": "text",
+        "background_color": "#00a6a5",
+        "css_class": "analysis",
+        "id": "559747d8-19d7-11f1-aa85-8aff0c5240b9",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "📊 Analysis / Opinion",
+        "text_color": "light",
+        "text_editable": false,
+        "type": "text"
+      },
+      {
+        "allowable_content": "text",
+        "background_color": "#ff585b",
+        "css_class": "newmodel",
+        "id": "2f550666-19e4-11f1-adc7-4266babb0932",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "🤖 New Model / Tool",
+        "text_color": "light",
+        "text_editable": false,
+        "type": "text"
+      },
+      {
+        "allowable_content": "text",
+        "background_color": "#ffd635",
+        "css_class": "meme",
+        "id": "562eca9a-19d7-11f1-b547-327a603ecada",
+        "max_emojis": 10,
+        "mod_only": false,
+        "richtext": [],
+        "text": "😂 Fun / Meme",
+        "text_color": "dark",
+        "text_editable": false,
+        "type": "text"
+      }
+    ]
+  }
+}

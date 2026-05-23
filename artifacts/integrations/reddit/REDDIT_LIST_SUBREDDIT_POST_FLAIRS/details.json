@@ -1,0 +1,180 @@
+{
+  "application_id": "reddit",
+  "items": [
+    {
+      "input_schema": {
+        "type": "object",
+        "title": "ListSubredditPostFlairsRequest",
+        "required": [
+          "subreddit"
+        ],
+        "properties": {
+          "subreddit": {
+            "type": "string",
+            "title": "Subreddit",
+            "examples": [
+              "learnpython",
+              "AskReddit",
+              "pics"
+            ],
+            "description": "The name of the subreddit (without 'r/' prefix) for which to retrieve available post/link flairs."
+          }
+        }
+      },
+      "name": "REDDIT_LIST_SUBREDDIT_POST_FLAIRS",
+      "description": "List available link/post flairs for a subreddit (including flair_template_id) so posts can satisfy flair-required val...",
+      "output_schema": {
+        "type": "object",
+        "$defs": {
+          "FlairTemplate": {
+            "type": "object",
+            "title": "FlairTemplate",
+            "required": [
+              "id",
+              "text",
+              "text_editable"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "title": "Id",
+                "description": "Unique identifier for the flair template (same as flair_template_id)."
+              },
+              "text": {
+                "type": "string",
+                "title": "Text",
+                "description": "Display text content of the flair."
+              },
+              "type": {
+                "type": "string",
+                "title": "Type",
+                "description": "Type of the flair template (e.g., 'text', 'richtext')."
+              },
+              "mod_only": {
+                "type": "boolean",
+                "title": "Mod Only",
+                "description": "Whether this flair is restricted to moderators only."
+              },
+              "richtext": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/FlairRichtextElement"
+                },
+                "title": "Richtext",
+                "description": "Rich text formatting information for the flair, containing emoji and text elements."
+              },
+              "css_class": {
+                "type": "string",
+                "title": "Css Class",
+                "description": "CSS class name applied to the flair for styling."
+              },
+              "max_emojis": {
+                "type": "integer",
+                "title": "Max Emojis",
+                "description": "Maximum number of emojis allowed in the flair text."
+              },
+              "text_color": {
+                "type": "string",
+                "title": "Text Color",
+                "description": "Color of the flair text (e.g., 'dark', 'light')."
+              },
+              "text_editable": {
+                "type": "boolean",
+                "title": "Text Editable",
+                "description": "Whether users can edit the flair text when applying it to their post."
+              },
+              "background_color": {
+                "type": "string",
+                "title": "Background Color",
+                "description": "Background color of the flair (hex color code or named color)."
+              },
+              "allowable_content": {
+                "type": "string",
+                "title": "Allowable Content",
+                "description": "Types of content allowed in the flair (e.g., 'all', 'emoji', 'text')."
+              },
+              "flair_template_id": {
+                "type": "string",
+                "title": "Flair Template Id",
+                "description": "Template identifier used when submitting posts with flair. Pass this value as 'flair_id' parameter when creating posts. If not provided, use the 'id' field instead."
+              }
+            },
+            "description": "Represents a single link/post flair template available in a subreddit."
+          },
+          "FlairRichtextElement": {
+            "type": "object",
+            "title": "FlairRichtextElement",
+            "required": [
+              "e"
+            ],
+            "properties": {
+              "a": {
+                "type": "string",
+                "title": "A",
+                "description": "Emoji shortcode for 'emoji' type elements."
+              },
+              "e": {
+                "type": "string",
+                "title": "E",
+                "description": "Element type (e.g., 'text', 'emoji')."
+              },
+              "t": {
+                "type": "string",
+                "title": "T",
+                "description": "Text content for 'text' type elements."
+              },
+              "u": {
+                "type": "string",
+                "title": "U",
+                "description": "URL for emoji image."
+              }
+            },
+            "description": "Element in a richtext flair array.",
+            "additionalProperties": true
+          },
+          "ListSubredditPostFlairsResponse": {
+            "type": "object",
+            "title": "ListSubredditPostFlairsResponse",
+            "required": [
+              "flairs"
+            ],
+            "properties": {
+              "flairs": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/FlairTemplate"
+                },
+                "title": "Flairs",
+                "description": "Array of flair templates available for posts/links in the subreddit."
+              }
+            },
+            "description": "Response containing the list of available post/link flair templates for a subreddit."
+          }
+        },
+        "title": "ListSubredditPostFlairsResponseWrapper",
+        "required": [
+          "data",
+          "successful"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/$defs/ListSubredditPostFlairsResponse",
+            "title": "Data",
+            "description": "Data from the action execution"
+          },
+          "error": {
+            "type": "string",
+            "title": "Error",
+            "description": "Error if any occurred during the execution of the action"
+          },
+          "successful": {
+            "type": "boolean",
+            "title": "Successful",
+            "description": "Whether or not the action execution was successful or not"
+          }
+        }
+      }
+    }
+  ],
+  "returned_count": 1
+}
